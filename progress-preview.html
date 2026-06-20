@@ -1,0 +1,1420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Blooming OS — Progress Preview</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --xood-blue: #105AFF;
+    --xood-deep-blue: #1E31A8;
+    --xood-orange: #FF5900;
+    --xood-grey: #0C1B21;
+    --xood-white: #F2F2F2;
+    --bg: var(--xood-grey);
+    --fg: var(--xood-white);
+    --muted: rgba(242,242,242,0.55);
+    --accent: var(--xood-blue);
+    --accent-secondary: var(--xood-deep-blue);
+    --on-accent: var(--xood-white);
+    --border: rgba(242,242,242,0.14);
+    --card: rgba(242,242,242,0.05);
+    --success: var(--xood-blue);
+    --warning: var(--xood-orange);
+    --danger: #FF3B30;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: "DM Sans", system-ui, -apple-system, sans-serif;
+    font-weight: 300;
+    line-height: 1.5;
+  }
+  h1, h2, h3, h4, h5, h6 { font-weight: 700; margin: 0; }
+  a { color: var(--accent-secondary); text-decoration: none; }
+  a:hover { opacity: 0.8; }
+  button { font-family: inherit; cursor: pointer; }
+  input, select, textarea { font-family: inherit; }
+
+  .layout { display: grid; grid-template-columns: 240px 1fr; min-height: 100vh; }
+  nav.toc {
+    position: sticky; top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    border-right: 1px solid var(--border);
+    padding: 24px 18px;
+    background: rgba(0,0,0,0.25);
+  }
+  nav.toc h1 { font-size: 16px; margin-bottom: 4px; }
+  nav.toc .sub { font-size: 11px; color: var(--muted); margin-bottom: 24px; }
+  nav.toc .group { font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent-secondary); font-weight: 700; margin: 18px 0 6px; }
+  nav.toc a { display: block; padding: 4px 8px; margin-left: -8px; border-radius: 6px; color: var(--fg); font-size: 13px; }
+  nav.toc a:hover { background: rgba(255,255,255,0.05); }
+
+  main { padding: 48px 56px; max-width: 1400px; }
+  .intro { margin-bottom: 64px; max-width: 720px; }
+  .intro h1 { font-size: 40px; margin-bottom: 8px; }
+  .intro p { color: var(--muted); font-size: 15px; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 24px; }
+  .stats .stat { padding: 16px; border: 1px solid var(--border); border-radius: 8px; background: var(--card); }
+  .stats .num { font-size: 28px; font-weight: 700; }
+  .stats .lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+
+  section.screen {
+    margin-bottom: 80px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+  }
+  section.screen .head { margin-bottom: 18px; }
+  section.screen .route { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 11px; color: var(--accent); margin-bottom: 6px; }
+  section.screen h2 { font-size: 28px; margin-bottom: 6px; }
+  section.screen .desc { color: var(--muted); font-size: 14px; max-width: 720px; }
+
+  /* Viewport mimics an in-app page */
+  .viewport {
+    margin-top: 24px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--bg);
+    position: relative;
+  }
+  .viewport .vp-pad { padding: 24px 32px 32px; }
+  .viewport .hamburger {
+    position: absolute; top: 14px; left: 14px;
+    display: inline-flex; align-items: center; gap: 10px; z-index: 2;
+  }
+  .viewport .hamburger .ham-btn {
+    width: 36px; height: 36px; border-radius: 6px; background: var(--accent); color: var(--on-accent);
+    display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; border: none;
+  }
+  .viewport .hamburger .ham-label { font-size: 13px; font-weight: 700; }
+
+  .section-label {
+    text-transform: uppercase; letter-spacing: 0.12em;
+    font-size: 10px; font-weight: 700; color: var(--accent-secondary);
+  }
+
+  .card { border: 1px solid var(--border); border-radius: 12px; background: var(--card); padding: 16px; }
+  .card h3 { font-size: 16px; margin-bottom: 12px; }
+  .row { display: flex; align-items: center; gap: 12px; }
+  .col { display: flex; flex-direction: column; gap: 10px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .grid-tiles { display: grid; grid-template-columns: 2fr 1fr 1fr; grid-template-rows: auto auto; gap: 14px; }
+  .grid-tiles .span2 { grid-column: span 2; }
+
+  .pill {
+    display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 10px;
+    font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+  }
+  .pill.blue { background: var(--accent); color: var(--on-accent); }
+  .pill.deep { background: var(--accent-secondary); color: var(--on-accent); }
+  .pill.orange { background: var(--warning); color: var(--on-accent); }
+  .pill.muted { background: rgba(255,255,255,0.08); color: var(--muted); }
+
+  .btn { padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; border: none; }
+  .btn-primary { background: var(--accent); color: var(--on-accent); }
+  .btn-outline { background: transparent; color: var(--fg); border: 1px solid var(--border); }
+  .btn-secondary { background: var(--accent-secondary); color: var(--on-accent); }
+
+  .inp {
+    background: transparent; color: var(--fg);
+    border: 1px solid var(--border); border-radius: 8px;
+    padding: 8px 12px; font-size: 13px; width: 100%;
+  }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { padding: 10px 8px; text-align: left; font-weight: 700; color: var(--muted); text-transform: uppercase; font-size: 10px; letter-spacing: 0.05em; }
+  td { padding: 10px 8px; border-top: 1px solid var(--border); }
+
+  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .dot.blue { background: var(--accent); }
+  .dot.deep { background: var(--accent-secondary); }
+  .dot.orange { background: var(--warning); }
+  .dot.success { background: var(--success); }
+
+  .ham-overlay {
+    position: relative; padding: 32px;
+    border: 1px solid var(--border); border-radius: 12px;
+    background: var(--bg);
+    display: grid; grid-template-columns: 1fr 1fr; gap: 32px 48px;
+  }
+  .ham-overlay .ham-close { position: absolute; top: 18px; right: 18px; width: 36px; height: 36px; border-radius: 6px; border: 1px solid var(--border); background: transparent; color: var(--fg); }
+  .ham-overlay .ham-brand { position: absolute; top: 18px; left: 18px; font-weight: 700; font-size: 13px; }
+  .ham-overlay .group { padding-top: 32px; }
+  .ham-overlay .group:first-of-type { padding-top: 32px; }
+  .ham-overlay ul { list-style: none; padding: 0; margin: 8px 0 0; }
+  .ham-overlay ul li { padding: 4px 0; font-size: 22px; font-weight: 700; }
+  .ham-overlay ul li.active { color: var(--accent); }
+
+  .timer { display: flex; align-items: center; gap: 14px; padding: 14px 18px; border: 1px solid var(--border); border-radius: 10px; background: rgba(0,0,0,0.25); }
+  .timer .clock { font-size: 26px; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .timer .total { font-size: 12px; color: var(--muted); }
+  .step-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .step-pills button { padding: 6px 10px; font-size: 11px; font-weight: 700; border-radius: 6px; border: 1px solid var(--border); background: transparent; color: var(--fg); }
+  .step-pills button.active { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+  .step-pills button.past { color: var(--muted); opacity: 0.6; }
+  .step-pills .min { opacity: 0.7; margin-left: 4px; }
+
+  .bar { height: 6px; border-radius: 3px; background: var(--card); overflow: hidden; }
+  .bar > div { height: 100%; background: var(--accent); }
+
+  .attendance { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .attendance .chip { padding: 6px 10px; border-radius: 6px; font-size: 11px; font-weight: 700; border: 1px solid var(--border); }
+  .attendance .chip.present { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+  .attendance .chip.absent { background: transparent; color: var(--muted); }
+
+  .threeps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; padding: 14px 18px; border: 1px solid var(--border); border-radius: 10px; background: var(--card); }
+  .threeps .lbl { font-size: 9px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent-secondary); font-weight: 700; }
+
+  .tile h3 .tile-link { float: right; font-size: 11px; color: var(--accent-secondary); }
+
+  ul.bare { list-style: none; padding: 0; margin: 0; }
+
+  .small { font-size: 12px; color: var(--muted); }
+  .tiny { font-size: 11px; color: var(--muted); }
+
+  .org-card { border: 1px solid var(--border); border-radius: 10px; padding: 12px; background: var(--card); position: relative; }
+  .org-card.root { border-left: 4px solid var(--accent); }
+  .org-card.child { border-left: 4px solid var(--accent-secondary); margin-left: 36px; }
+  .org-card .title { font-weight: 700; }
+  .org-card .occ { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .org-card .accs { margin-top: 8px; font-size: 12px; color: var(--muted); }
+  .org-card .accs li { padding: 2px 0; }
+
+  .ratings { display: flex; gap: 4px; }
+  .ratings .r { width: 22px; height: 22px; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; }
+  .ratings .r.plus { background: var(--success); color: var(--on-accent); }
+  .ratings .r.check { background: rgba(255,255,255,0.1); color: var(--muted); }
+  .ratings .r.minus { background: var(--warning); color: var(--on-accent); }
+
+  .notes-drawer {
+    position: absolute; top: 0; right: 0; bottom: 0; width: 360px;
+    border-left: 1px solid var(--border); background: var(--bg); padding: 16px; display: flex; flex-direction: column;
+  }
+
+  @media (max-width: 980px) {
+    .layout { grid-template-columns: 1fr; }
+    nav.toc { display: none; }
+    main { padding: 24px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="layout">
+
+<nav class="toc">
+  <h1>Blooming OS</h1>
+  <div class="sub">Progress preview</div>
+
+  <div class="group">Foundation</div>
+  <a href="#nav">Hamburger nav</a>
+  <a href="#workspace-switch">Workspace switcher</a>
+  <a href="#home">Home dashboard</a>
+  <a href="#settings">Settings</a>
+
+  <div class="group">Essential 1 — Growth Plan</div>
+  <a href="#plan">The Plan</a>
+  <a href="#priorities">Quarterly Priorities</a>
+
+  <div class="group">Essential 2 — People</div>
+  <a href="#org-chart">Org Chart</a>
+  <a href="#reviews">Quarterly 1:1</a>
+  <a href="#rprs">Right Person Right Seat</a>
+
+  <div class="group">Essential 3 — Meetings</div>
+  <a href="#weekly">Bloom Weekly</a>
+  <a href="#quarterly">Bloom Quarterly</a>
+  <a href="#annual">Bloom Annual</a>
+
+  <div class="group">Essential 4 — Finance & Data</div>
+  <a href="#scorecard">Scorecard</a>
+
+  <div class="group">Essential 5 — Customer & Markets</div>
+  <a href="#pipeline">Sales Pipeline</a>
+
+  <div class="group">Essential 6 — O&O</div>
+  <a href="#oo">O&amp;O list</a>
+
+  <div class="group">Essential 7 — Process</div>
+  <a href="#processes">Process Library</a>
+
+  <div class="group">Workspace</div>
+  <a href="#todos">To-Dos</a>
+  <a href="#headlines">Headlines</a>
+</nav>
+
+<main>
+
+<div class="intro">
+  <h1>Blooming OS — UI/UX walkthrough</h1>
+  <p>
+    Static preview of every major screen built so far. Mock data uses the Xood team
+    and Bloom canon terminology (Quarterly Priorities, O&amp;O, DDD, Bloom Weekly, etc).
+    Open the file directly in a browser to scroll through.
+  </p>
+  <div class="stats">
+    <div class="stat"><div class="num">17</div><div class="lbl">Live routes</div></div>
+    <div class="stat"><div class="num">10</div><div class="lbl">Migrations</div></div>
+    <div class="stat"><div class="num">8</div><div class="lbl">Bloom Essentials</div></div>
+    <div class="stat"><div class="num">3</div><div class="lbl">Meetings (W/Q/A)</div></div>
+  </div>
+</div>
+
+<!-- ───────────────────────── NAV OVERLAY ───────────────────────── -->
+<section class="screen" id="nav">
+  <div class="head">
+    <div class="route">/ (overlay)</div>
+    <h2>Hamburger nav</h2>
+    <div class="desc">
+      Permanent sidebar replaced with a fixed Xood Blue trigger top-left. Click → full-screen
+      overlay with all routes grouped by Bloom Essential. Active route highlights in Xood Blue.
+      Closes on route change, Escape, or X.
+    </div>
+  </div>
+  <div class="viewport">
+    <div class="ham-overlay">
+      <button class="ham-close">✕</button>
+      <div class="ham-brand">Blooming OS</div>
+
+      <div class="group">
+        <div class="section-label">Home</div>
+        <ul><li class="active">Home</li></ul>
+        <div class="section-label" style="margin-top:20px;">Essential 1 — Growth Plan</div>
+        <ul><li>The Plan</li><li>Quarterly Priorities</li></ul>
+        <div class="section-label" style="margin-top:20px;">Essential 2 — People</div>
+        <ul><li>Org Chart</li><li>Quarterly 1:1</li><li>Right Person Right Seat</li></ul>
+        <div class="section-label" style="margin-top:20px;">Essential 3 — Meetings</div>
+        <ul><li>Bloom Weekly</li><li>Bloom Quarterly</li><li>Bloom Annual</li><li>1-on-1s</li></ul>
+      </div>
+
+      <div class="group">
+        <div class="section-label">Essential 4 — Finance &amp; Data</div>
+        <ul><li>Scorecard</li></ul>
+        <div class="section-label" style="margin-top:20px;">Essential 6 — Issues</div>
+        <ul><li>O&amp;O</li></ul>
+        <div class="section-label" style="margin-top:20px;">Workspace</div>
+        <ul><li>To-Dos</li><li>Headlines</li><li>Documents</li><li>Settings</li></ul>
+      </div>
+    </div>
+  </div>
+  <p class="tiny" style="margin-top:12px;">Pattern mimics stevenbartlett.com (hidden trigger → full-screen menu). Visuals are Xood: blue trigger, grey background, normal-case headings per Xood voice rules.</p>
+</section>
+
+<!-- ───────────────────────── WORKSPACE SWITCHER ───────────────────────── -->
+<section class="screen" id="workspace-switch">
+  <div class="head">
+    <div class="route">overlay → "Workspace"</div>
+    <h2>Workspace switcher</h2>
+    <div class="desc">
+      Phase 2 unlock. Active workspace appears next to the hamburger trigger and inside the overlay's
+      Workspace strip. Click any workspace pill to set the active-org cookie and reload. "+ New workspace"
+      jumps to Settings.
+    </div>
+  </div>
+  <div class="viewport">
+    <div class="ham-overlay">
+      <button class="ham-close">✕</button>
+      <div class="ham-brand">Blooming OS</div>
+
+      <div class="group" style="grid-column: 1 / -1;">
+        <div class="section-label">Workspace</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:8px;">
+          <button class="btn" style="background: var(--accent); color: var(--on-accent); border: 1px solid var(--accent); padding:6px 12px; font-size:11px;">Xood</button>
+          <button class="btn btn-outline" style="padding:6px 12px; font-size:11px;">Skylight</button>
+          <button class="btn btn-outline" style="padding:6px 12px; font-size:11px;">GAM</button>
+          <button class="btn btn-outline" style="padding:6px 12px; font-size:11px;">Personal</button>
+          <button class="btn btn-outline" style="padding:6px 12px; font-size:11px; color:var(--muted);">+ New workspace</button>
+        </div>
+      </div>
+
+      <div class="group">
+        <div class="section-label">Home</div>
+        <ul><li class="active">Home</li></ul>
+        <div class="section-label" style="margin-top:20px;">Essential 1 — Growth Plan</div>
+        <ul><li>The Plan</li><li>Quarterly Priorities</li></ul>
+      </div>
+
+      <div class="group">
+        <div class="section-label">Essential 3 — Meetings</div>
+        <ul><li>Bloom Weekly</li><li>Bloom Quarterly</li><li>Bloom Annual</li></ul>
+        <div class="section-label" style="margin-top:20px;">Essential 7 — Process</div>
+        <ul><li>Process Library</li></ul>
+      </div>
+    </div>
+  </div>
+  <p class="tiny" style="margin-top:12px;">
+    The cookie-based active org means every server component re-renders with the right data. New workspaces created via the <code style="background:rgba(255,255,255,0.08); padding:1px 5px; border-radius:3px;">create_org</code> RPC make the caller admin atomically.
+  </p>
+</section>
+
+<!-- ───────────────────────── HOME ───────────────────────── -->
+<section class="screen" id="home">
+  <div class="head">
+    <div class="route">/home</div>
+    <h2>Home dashboard</h2>
+    <div class="desc">
+      Personal-scoped tile grid. KPIs filtered to "mine" by cadence, my Quarterly Priorities, my To-Dos with
+      quick-add, Core Values (read-only here, edit on Plan), Private Notes (truly per-user, admins can't see).
+    </div>
+  </div>
+  <div class="viewport">
+    <div class="hamburger"><button class="ham-btn">≡</button><span class="ham-label">Blooming OS</span></div>
+    <div class="vp-pad" style="padding-top:64px;">
+      <h1 style="font-size:32px;">Welcome back, Dru</h1>
+      <div class="small" style="margin-bottom:18px;">Your week at a glance.</div>
+
+      <a href="#weekly" style="display:block; padding:14px 18px; border-radius:10px; background: linear-gradient(135deg, var(--xood-deep-blue), var(--xood-blue)); color: var(--xood-white); margin-bottom:16px;">
+        <div class="section-label" style="color:rgba(255,255,255,0.85);">Next meeting</div>
+        <div style="font-size:17px; font-weight:700; margin-top:2px;">Bloom Weekly</div>
+        <div style="font-size:12px; opacity:0.85;">Open the live agenda</div>
+      </a>
+
+      <div class="grid-tiles">
+        <!-- My KPIs spans 2 -->
+        <div class="card tile span2">
+          <h3>My KPIs <span class="tile-link">Scorecard →</span></h3>
+          <div style="display:flex; gap:4px; margin-bottom:10px;">
+            <button class="btn" style="background: var(--accent); color: var(--on-accent); font-size:11px; padding:4px 10px;">Daily</button>
+            <button class="btn" style="background: transparent; color: var(--muted); font-size:11px; padding:4px 10px;">Weekly</button>
+            <button class="btn" style="background: transparent; color: var(--muted); font-size:11px; padding:4px 10px;">Monthly</button>
+            <button class="btn" style="background: transparent; color: var(--muted); font-size:11px; padding:4px 10px;">Quarterly</button>
+          </div>
+          <table>
+            <thead><tr><th>Metric</th><th>Target</th><th>5/9</th><th>5/10</th><th>5/11</th><th>5/12</th></tr></thead>
+            <tbody>
+              <tr><td><b>Pipeline value</b><br/><span class="tiny">$</span></td><td class="small">≥ 50000</td><td>12000</td><td>28000</td><td style="color:var(--accent);">35000</td><td style="color:var(--danger);">8000</td></tr>
+              <tr><td><b>Outbound calls</b></td><td class="small">≥ 30</td><td style="color:var(--accent);">34</td><td style="color:var(--accent);">31</td><td style="color:var(--danger);">12</td><td style="color:var(--accent);">35</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card tile">
+          <h3>My Quarterly Priorities <span class="tile-link">All →</span></h3>
+          <div class="small">2026-Q2</div>
+          <ul class="bare" style="margin-top:8px;">
+            <li class="row" style="padding:5px 0;"><span class="dot success"></span><span style="flex:1;">Close first $380k deal</span><span class="tiny">On Track</span></li>
+            <li class="row" style="padding:5px 0;"><span class="dot orange"></span><span style="flex:1;">Launch P2E app v1</span><span class="tiny">Off Track</span></li>
+            <li class="row" style="padding:5px 0;"><span class="dot blue"></span><span style="flex:1;">Bloom Weekly rhythm</span><span class="tiny">Done</span></li>
+          </ul>
+        </div>
+
+        <div class="card tile">
+          <h3>My To-Dos <span class="tile-link">All →</span></h3>
+          <div style="display:flex; gap:4px; margin-bottom:8px;">
+            <button class="btn" style="background: var(--accent-secondary); color: var(--on-accent); font-size:11px; padding:4px 10px;">Active (4)</button>
+            <button class="btn" style="background: transparent; color: var(--muted); font-size:11px; padding:4px 10px;">Done (12)</button>
+          </div>
+          <input class="inp" style="padding:6px 10px; font-size:12px;" placeholder="Quick add a to-do…" />
+          <ul class="bare" style="margin-top:8px;">
+            <li class="row" style="padding:4px 0;"><input type="checkbox" /> <span style="flex:1;">Share Growth Plan with team</span><span class="tiny">05-20</span></li>
+            <li class="row" style="padding:4px 0;"><input type="checkbox" /> <span style="flex:1;">Prep Q2 review deck</span><span class="tiny">05-18</span></li>
+            <li class="row" style="padding:4px 0;"><input type="checkbox" /> <span style="flex:1;">Schedule next 1:1 cycle</span><span class="tiny" style="color:var(--danger);">05-12</span></li>
+          </ul>
+        </div>
+
+        <div class="card tile">
+          <h3>Core Values <span class="tile-link">Edit on Plan →</span></h3>
+          <ol style="margin:0; padding-left:18px;">
+            <li><b>Courage</b><span class="small"> — Face hard truths</span></li>
+            <li><b>Discipline</b><span class="small"> — Do the work</span></li>
+            <li><b>Quality</b><span class="small"> — Singapore standard</span></li>
+            <li><b>Impact</b><span class="small"> — Make AI real</span></li>
+            <li><b>Trust</b><span class="small"> — Deliver every time</span></li>
+          </ol>
+        </div>
+
+        <div class="card tile">
+          <h3>Private Notes</h3>
+          <input class="inp" style="padding:6px 10px; font-size:12px;" placeholder="Just for you…" />
+          <ul class="bare" style="margin-top:8px;">
+            <li class="row" style="padding:4px 0;"><span style="color:var(--warning);">★</span><span style="flex:1;">Talk to Michael about timeline</span></li>
+            <li class="row" style="padding:4px 0;"><span style="color:var(--muted);">☆</span><span style="flex:1;">Refresh investor list</span></li>
+            <li class="row" style="padding:4px 0;"><span style="color:var(--muted);">☆</span><span style="flex:1;">Read EOS chapter 5 again</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────────────────── PLAN ───────────────────────── -->
+<section class="screen" id="plan">
+  <div class="head">
+    <div class="route">/plan</div>
+    <h2>The Plan — Growth Plan editor</h2>
+    <div class="desc">
+      Two-tab editor (Future Focus / Short-Term Focus) with structured fields, autosave per field,
+      and Edit ↔ Presentation mode. Core Values are CRUD; everything else lives in section_content rows.
+    </div>
+  </div>
+  <div class="viewport">
+    <div class="hamburger"><button class="ham-btn">≡</button><span class="ham-label">Blooming OS</span></div>
+    <div class="vp-pad" style="padding-top:64px;">
+      <div class="section-label">Essential 1 — Growth Plan</div>
+      <div class="row" style="justify-content:space-between; align-items:flex-end; margin-top:4px; margin-bottom:14px;">
+        <h1 style="font-size:32px;">The Plan</h1>
+        <div class="row tiny">
+          <span>Saved 9:54 AM</span>
+          <div style="display:flex; gap:0; border:1px solid var(--border); border-radius:6px;">
+            <button class="btn" style="background:var(--accent); color:var(--on-accent); font-size:11px; border-radius:0;">Edit</button>
+            <button class="btn" style="background:transparent; color:var(--fg); font-size:11px; border-radius:0;">Presentation</button>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex; gap:8px; margin-bottom:14px;">
+        <button class="btn btn-primary">Future Focus</button>
+        <button class="btn btn-outline">Short-Term Focus</button>
+      </div>
+
+      <div class="col">
+        <div class="card">
+          <h3>Core Values</h3>
+          <ul class="bare">
+            <li class="row" style="padding:6px 0;"><span style="color:var(--accent-secondary);">1.</span> <b>Courage</b> <span class="small">— Face hard truths and make bold moves</span></li>
+            <li class="row" style="padding:6px 0;"><span style="color:var(--accent-secondary);">2.</span> <b>Discipline</b> <span class="small">— Do the work when no one is watching</span></li>
+            <li class="row" style="padding:6px 0;"><span style="color:var(--accent-secondary);">3.</span> <b>Quality</b> <span class="small">— Singapore standard, Vietnamese heart</span></li>
+          </ul>
+          <div class="row" style="margin-top:8px;">
+            <input class="inp" placeholder="New core value" style="max-width:200px;" />
+            <input class="inp" placeholder="Short description" />
+            <button class="btn btn-primary">Add</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3>What / How / Why</h3>
+          <div class="col">
+            <div><div class="section-label">What</div><input class="inp" value="Applied AI infrastructure for Vietnamese enterprises" /></div>
+            <div><div class="section-label">How</div><input class="inp" value="Human-in-the-loop data labeling and operational AI deployment" /></div>
+            <div><div class="section-label">Why</div><input class="inp" value="Doing good with data: turning messy data into operational intelligence" /></div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>3-Year Future</h3>
+          <div class="grid-3">
+            <div><div class="section-label">Future date</div><input class="inp" value="2029-03-31" /></div>
+            <div><div class="section-label">Revenue</div><input class="inp" value="$1M–$3M ARR" /></div>
+            <div><div class="section-label">Profit</div><input class="inp" value="Unit-economics positive" /></div>
+          </div>
+          <div style="margin-top:10px;"><div class="section-label">Future possibilities</div>
+            <ol style="margin:6px 0 0; padding-left:18px;">
+              <li>10–20 enterprise contracts across 2–3 verticals</li>
+              <li>1,000–5,000 active taggers</li>
+              <li>Mobile app localized for 3 markets</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────────────────── PRIORITIES ───────────────────────── -->
+<section class="screen" id="priorities">
+  <div class="head">
+    <div class="route">/priorities</div>
+    <h2>Quarterly Priorities (Rocks)</h2>
+    <div class="desc">
+      Company and Individual rocks split, status dot + dropdown (On Track / Off Track / Done),
+      owner picker, inline add for the current quarter.
+    </div>
+  </div>
+  <div class="viewport">
+    <div class="hamburger"><button class="ham-btn">≡</button><span class="ham-label">Blooming OS</span></div>
+    <div class="vp-pad" style="padding-top:64px;">
+      <div class="section-label">Essential 1 — Growth Plan</div>
+      <h1 style="font-size:32px;">Quarterly Priorities</h1>
+      <div class="small" style="margin-bottom:14px;">Quarter: <span style="color:var(--fg);">2026-Q2</span></div>
+
+      <div class="card" style="margin-bottom:14px;">
+        <div class="row">
+          <input class="inp" placeholder="New rock…" />
+          <select class="inp" style="max-width:160px;"><option>Dru Nguyen</option></select>
+          <label class="row tiny"><input type="checkbox" /> Company rock</label>
+          <button class="btn btn-primary">Add</button>
+        </div>
+      </div>
+
+      <div class="section-label">Company Rocks (2)</div>
+      <ul class="bare" style="margin: 8px 0 18px;">
+        <li class="card row" style="padding:12px; margin-bottom:8px;"><span class="dot success"></span><span style="flex:1;">Close first $380K enterprise deal</span><select class="inp" style="max-width:130px; font-size:11px;"><option>On Track</option></select><button class="btn btn-outline" style="padding:4px 8px; font-size:11px;">✕</button></li>
+        <li class="card row" style="padding:12px;"><span class="dot orange"></span><span style="flex:1;">Launch P2E mobile app v1</span><select class="inp" style="max-width:130px; font-size:11px;"><option>Off Track</option></select><button class="btn btn-outline" style="padding:4px 8px; font-size:11px;">✕</button></li>
+      </ul>
+
+      <div class="section-label">Individual Rocks (3)</div>
+      <ul class="bare" style="margin-top:8px;">
+        <li class="card row" style="padding:12px; margin-bottom:8px;"><span class="dot success"></span><span style="flex:1;">Sign 4+ pilot agreements</span><select class="inp" style="max-width:130px; font-size:11px;"><option>On Track</option></select><button class="btn btn-outline" style="padding:4px 8px; font-size:11px;">✕</button></li>
+        <li class="card row" style="padding:12px; margin-bottom:8px;"><span class="dot blue"></span><span style="flex:1;">Set up Bloom Weekly cadence</span><select class="inp" style="max-width:130px; font-size:11px;"><option>Done</option></select><button class="btn btn-outline" style="padding:4px 8px; font-size:11px;">✕</button></li>
+        <li class="card row" style="padding:12px;"><span class="dot success"></span><span style="flex:1;">Build 3 data-pack templates</span><select class="inp" style="max-width:130px; font-size:11px;"><option>On Track</option></select><button class="btn btn-outline" style="padding:4px 8px; font-size:11px;">✕</button></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────────────────── ORG CHART ───────────────────────── -->
+<section class="screen" id="org-chart">
+  <div class="head">
+    <div class="route">/org-chart</div>
+    <h2>Org Chart</h2>
+    <div class="desc">
+      Recursive vertical tree. Each seat has a title (inline editable), occupant (member picker),
+      and a bulleted list of accountabilities. Add reporting seats per node, collapse/expand parents.
+    </div>
+  </div>
+  <div class="viewport">
+    <div class="hamburger"><button class="ham-btn">≡</button><span class="ham-label">Blooming OS</span></div>
+    <div class="vp-pad" style="padding-top:64px;">
+      <div class="section-label">Essential 2 — People</div>
+      <h1 style="font-size:32px;">Org Chart</h1>
+      <div class="small" style="margin-bottom:14px;">Every seat has one owner. Every owner sees their accountabilities clearly.</div>
+
+      <div class="org-card root">
+        <div class="row"><div style="flex:1;"><div class="title">CEO / Visionary</div><div class="occ">Occupied by Dru Nguyen</div></div><button class="btn btn-outline" style="padding:4px 8px; font-size:11px;">✕</button></div>
+        <div class="section-label" style="margin-top:8px;">Accountabilities</div>
+        <ul class="bare accs">
+          <li>· Company vision and 5-year strategy</li>
+          <li>· Capital and investor relations</li>
+          <li>· Commercial leadership</li>
+        </ul>
+      </div>
+
+      <div class="org-card child" style="margin-top:10px;">
+        <div class="row"><div style="flex:1;"><div class="title">Head of Tech</div><div class="occ">Occupied by Ai Quoc Michael</div></div><button class="btn btn-outline" style="padding:4px 8px; font-size:11px;">✕</button></div>
+        <div class="section-label" style="margin-top:8px;">Accountabilities</div>
+        <ul class="bare accs">
+          <li>· Product engineering and infrastructure</li>
+          <li>· AI labeling tooling</li>
+          <li>· Hiring engineering team</li>
+        </ul>
+      </div>
+
+      <div class="org-card child" style="margin-top:10px;">
+        <div class="row"><div style="flex:1;"><div class="title">Head of Sales</div><div class="occ" style="color:var(--warning);">Open seat</div></div><button class="btn btn-outline" style="padding:4px 8px; font-size:11px;">✕</button></div>
+        <div class="section-label" style="margin-top:8px;">Accountabilities</div>
+        <ul class="bare accs">
+          <li>· Pipeline development</li>
+          <li>· Enterprise account expansion</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────────────────── REVIEWS ───────────────────────── -->
+<section class="screen" id="reviews">
+  <div class="head">
+    <div class="route">/reviews</div>
+    <h2>Quarterly 1:1</h2>
+    <div class="desc">
+      Cycle wizard creates a sweep of sessions (one per teammate). Each session captures
+      self-eval notes, manager notes, and shared outcomes. Status pill flows Pending → In Progress → Completed.
+    </div>
+  </div>
+  <div class="viewport">
+    <div class="hamburger"><button class="ham-btn">≡</button><span class="ham-label">Blooming OS</span></div>
+    <div class="vp-pad" style="padding-top:64px;">
+      <div class="section-label">Essential 2 — People</div>
+      <h1 style="font-size:32px;">Quarterly 1:1</h1>
+      <div class="small" style="margin-bottom:14px;">A structured quarterly conversation with every team member.</div>
+
+      <button class="btn btn-primary" style="margin-bottom:14px;">+ New cycle</button>
+
+      <div class="card" style="margin-bottom:10px;">
+        <div class="row" style="padding-bottom:10px;">
+          <span class="tiny">▼</span>
+          <div style="flex:1;">
+            <div style="font-weight:700;">Quarterly 1:1 — 2026-Q2</div>
+            <div class="tiny">Quarter start 2026-04-01 · Due 2026-05-15</div>
+          </div>
+          <span class="pill deep">Open</span>
+          <span class="tiny">5 / 7 done</span>
+        </div>
+        <div style="border-top:1px solid var(--border); padding-top:10px;">
+          <div class="tiny" style="margin-bottom:8px;">Self-eval on · Manager questionnaire on</div>
+          <ul class="bare">
+            <li class="row" style="padding:8px 0; border-top:1px solid var(--border);">
+              <span class="tiny">▶</span>
+              <span style="flex:1; font-weight:700;">Ai Quoc Michael</span>
+              <select class="inp" style="max-width:160px; font-size:11px;"><option>Dru Nguyen</option></select>
+              <span class="pill blue">Completed</span>
+            </li>
+            <li class="row" style="padding:8px 0; border-top:1px solid var(--border);">
+              <span class="tiny">▶</span>
+              <span style="flex:1; font-weight:700;">Jase</span>
+              <select class="inp" style="max-width:160px; font-size:11px;"><option>Dru Nguyen</option></select>
+              <span class="pill orange">In progress</span>
+            </li>
+            <li class="row" style="padding:8px 0; border-top:1px solid var(--border);">
+              <span class="tiny">▶</span>
+              <span style="flex:1; font-weight:700;">Joy</span>
+              <select class="inp" style="max-width:160px; font-size:11px;"><option>Dru Nguyen</option></select>
+              <span class="pill muted">Not started</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────────────────── RPRS ───────────────────────── -->
+<section class="screen" id="rprs">
+  <div class="head">
+    <div class="route">/rprs</div>
+    <h2>Right Person Right Seat</h2>
+    <div class="desc">
+      Per-person assessment. Color-coded +/√/− for each Core Value, GWC (Get it / Want it / Capacity)
+      tiles, optional seat link. Saves a new row each time so history is preserved.
+    </div>
+  </div>
+  <div class="viewport">
+    <div class="hamburger"><button class="ham-btn">≡</button><span class="ham-label">Blooming OS</span></div>
+    <div class="vp-pad" style="padding-top:64px;">
+      <div class="section-label">Essential 2 — People</div>
+      <h1 style="font-size:32px;">Right Person Right Seat</h1>
+      <div class="small" style="margin-bottom:14px;">Are they the right person (Core Values fit) and in the right seat (GWC)?</div>
+
+      <ul class="bare">
+        <li class="card row" style="padding:14px; margin-bottom:8px;">
+          <span class="tiny">▼</span>
+          <div style="flex:1;">
+            <div style="font-weight:700;">Ai Quoc Michael</div>
+            <div class="tiny">Head of Tech</div>
+          </div>
+          <div class="ratings">
+            <span class="r plus">+</span>
+            <span class="r plus">+</span>
+            <span class="r check">√</span>
+            <span class="r plus">+</span>
+            <span class="r minus">−</span>
+          </div>
+          <span class="pill blue" style="margin-left:8px;">GWC ✓</span>
+          <span class="tiny">2026-05-01</span>
+        </li>
+        <li class="card row" style="padding:14px; margin-bottom:8px;">
+          <span class="tiny">▶</span>
+          <div style="flex:1;">
+            <div style="font-weight:700;">Joy</div>
+            <div class="tiny">Brand Executive</div>
+          </div>
+          <div class="ratings">
+            <span class="r plus">+</span>
+            <span class="r plus">+</span>
+            <span class="r plus">+</span>
+            <span class="r check">√</span>
+            <span class="r plus">+</span>
+          </div>
+          <span class="pill orange" style="margin-left:8px;">GWC ?</span>
+          <span class="tiny">2026-04-22</span>
+        </li>
+        <li class="card row" style="padding:14px;">
+          <span class="tiny">▶</span>
+          <div style="flex:1;">
+            <div style="font-weight:700;">Josh</div>
+            <div class="tiny">Business Development</div>
+          </div>
+          <span class="tiny">Not assessed</span>
+        </li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────────────────── BLOOM WEEKLY ───────────────────────── -->
+<section class="screen" id="weekly">
+  <div class="head">
+    <div class="route">/meetings/bloom-weekly</div>
+    <h2>Bloom Weekly (live meeting)</h2>
+    <div class="desc">
+      Sticky agenda timer with Realtime sync. Three P's banner, agenda variant selector,
+      leader picker, explicit attendance chips, persistent meeting-notes drawer, "+ O&O" tangent
+      capture button. Seven Bloom canon sections.
+    </div>
+  </div>
+  <div class="viewport">
+    <div class="hamburger"><button class="ham-btn">≡</button><span class="ham-label">Blooming OS</span></div>
+    <div class="vp-pad" style="padding-top:64px;">
+      <div class="section-label">Essential 3 — Meetings</div>
+      <h1 style="font-size:32px;">Bloom Weekly</h1>
+      <div class="small" style="margin-bottom:14px;">Live 90-minute leadership meeting. Week of 2026-05-11.</div>
+
+      <div class="threeps" style="margin-bottom:12px;">
+        <div><div class="lbl">Purpose</div><div style="margin-top:4px;">Align on what shipped, what's blocked.</div></div>
+        <div><div class="lbl">Process</div><div style="margin-top:4px;">7 sections, 90 minutes, IDS the top 3 issues.</div></div>
+        <div><div class="lbl">Payoff</div><div style="margin-top:4px;">Cascading message + 5 clear next-week to-dos.</div></div>
+      </div>
+
+      <div class="timer">
+        <div class="clock">12:34</div>
+        <div class="total">of 90:00 total</div>
+        <div style="flex:1;"></div>
+        <div class="tiny">3 in room: Dru, Michael, Joy</div>
+        <button class="btn btn-outline" style="border-color: var(--warning); color: var(--warning); font-size:11px;">+ O&amp;O</button>
+        <button class="btn btn-outline" style="font-size:11px;">Pause</button>
+      </div>
+
+      <div class="row" style="margin-top:10px; gap:14px;">
+        <label class="row tiny">Style
+          <select class="inp" style="max-width:160px; font-size:11px;"><option>Standard (90)</option></select>
+        </label>
+        <label class="row tiny">Leader
+          <select class="inp" style="max-width:160px; font-size:11px;"><option>Dru Nguyen</option></select>
+        </label>
+        <div style="flex:1;"></div>
+        <button class="btn btn-outline" style="border-color:var(--accent-secondary); color:var(--accent-secondary); font-size:11px;">Notes</button>
+      </div>
+
+      <div class="attendance" style="margin-top:10px;">
+        <span class="tiny">Attendance:</span>
+        <span class="chip present">★ Dru</span>
+        <span class="chip present">Michael</span>
+        <span class="chip present">Joy</span>
+        <span class="chip absent">Josh</span>
+        <span class="chip absent">Jase</span>
+        <span class="tiny">3 present</span>
+      </div>
+
+      <div class="bar" style="margin-top:10px;"><div style="width:14%;"></div></div>
+      <div class="step-pills">
+        <button class="past">Check-in <span class="min">5m</span></button>
+        <button class="past">KPIs <span class="min">5m</span></button>
+        <button class="active">Quarterly Priorities <span class="min">5m</span></button>
+        <button>Headlines <span class="min">5m</span></button>
+        <button>To-Dos <span class="min">5m</span></button>
+        <button>O&amp;O <span class="min">60m</span></button>
+        <button>Wrap-up <span class="min">5m</span></button>
+      </div>
+
+      <div style="margin-top:18px;">
+        <h2 style="font-size:22px;">Quarterly Priorities · 2026-Q2</h2>
+        <div class="small">Each owner: on track or off track? Off-track items go to O&amp;O.</div>
+        <ul class="bare" style="margin-top:10px;">
+          <li class="card row" style="padding:12px; margin-bottom:6px;"><span class="dot success"></span><span style="flex:1;">Close first $380K enterprise deal</span><span class="tiny">On Track</span></li>
+          <li class="card row" style="padding:12px; margin-bottom:6px;"><span class="dot orange"></span><span style="flex:1;">Launch P2E mobile app v1</span><span class="tiny">Off Track</span></li>
+          <li class="card row" style="padding:12px;"><span class="dot blue"></span><span style="flex:1;">Bloom Weekly rhythm</span><span class="tiny">Done</span></li>
+        </ul>
+      </div>
+
+      <!-- Notes drawer -->
+      <div class="notes-drawer">
+        <div class="row" style="margin-bottom:8px;">
+          <div style="flex:1;"><div class="section-label">Meeting notes</div><div class="tiny">Persistent scratchpad.</div></div>
+          <button class="btn btn-outline" style="padding:4px 8px;">✕</button>
+        </div>
+        <textarea class="inp" style="flex:1; resize:none; min-height:300px;">Pipeline: Josh to follow up with two stalled enterprise pilots
+Mobile: blocked on iOS approval — Michael handling
+Bloom: try compact variant next week if Dru leads</textarea>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────────────────── BLOOM QUARTERLY ───────────────────────── -->
+<section class="screen" id="quarterly">
+  <div class="head">
+    <div class="route">/meetings/bloom-quarterly</div>
+    <h2>Bloom Quarterly (live meeting)</h2>
+    <div class="desc">
+      Full-day session. Reviewing prior quarter rocks (live score %), scoring Done/Not Done,
+      then setting the next quarter's rocks inline. Plan Review and Long-Term O&O link out.
+    </div>
+  </div>
+  <div class="viewport">
+    <div class="hamburger"><button class="ham-btn">≡</button><span class="ham-label">Blooming OS</span></div>
+    <div class="vp-pad" style="padding-top:64px;">
+      <div class="section-label">Essential 3 — Meetings</div>
+      <h1 style="font-size:32px;">Bloom Quarterly</h1>
+      <div class="small" style="margin-bottom:14px;">Full-day session, ~7 hours. Reviewing 2026-Q1, planning 2026-Q3.</div>
+
+      <div class="timer">
+        <div class="clock">1:14:22</div>
+        <div class="total">of 7h 40m total</div>
+        <div style="flex:1;"></div>
+        <div class="tiny">5 in room</div>
+        <button class="btn btn-outline" style="font-size:11px;">Pause</button>
+      </div>
+      <div class="step-pills">
+        <button class="past">Check-in</button>
+        <button class="past">Plan Review</button>
+        <button class="active">Prior Quarter Rocks</button>
+        <button>KPI Trends</button>
+        <button>Long-Term O&amp;O</button>
+        <button>Next Quarter Rocks</button>
+        <button>Next Steps</button>
+        <button>Wrap-up</button>
+      </div>
+
+      <div style="margin-top:18px;">
+        <h2 style="font-size:22px;">Prior Quarter Rocks · 2026-Q1</h2>
+        <div class="small">Score each Rock. Done means complete.</div>
+        <div class="card" style="display:inline-flex; gap:12px; padding:10px 14px; margin:10px 0; align-items:baseline;">
+          <span style="font-size:30px; font-weight:700; color: var(--warning);">67%</span>
+          <span class="tiny">4 of 6 Rocks done</span>
+        </div>
+
+        <ul class="bare">
+          <li class="card row" style="padding:12px; margin-bottom:6px;"><span class="dot blue"></span><span style="flex:1;">Sign first enterprise pilot</span><span class="tiny">Company</span><span class="tiny">Dru</span><button class="btn" style="background:var(--accent); color:var(--on-accent); font-size:11px; padding:4px 8px;">Done</button><button class="btn btn-outline" style="font-size:11px; padding:4px 8px;">Not done</button></li>
+          <li class="card row" style="padding:12px; margin-bottom:6px;"><span class="dot orange"></span><span style="flex:1;">Localize mobile app</span><span class="tiny">Jase</span><button class="btn btn-outline" style="font-size:11px; padding:4px 8px;">Done</button><button class="btn" style="background:var(--warning); color:var(--on-accent); font-size:11px; padding:4px 8px;">Not done</button></li>
+          <li class="card row" style="padding:12px;"><span class="dot blue"></span><span style="flex:1;">Launch first Bloom Weekly</span><span class="tiny">Dru</span><button class="btn" style="background:var(--accent); color:var(--on-accent); font-size:11px; padding:4px 8px;">Done</button><button class="btn btn-outline" style="font-size:11px; padding:4px 8px;">Not done</button></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────────────────── BLOOM ANNUAL ───────────────────────── -->
+<section class="screen" id="annual">
+  <div class="head">
+    <div class="route">/meetings/bloom-annual</div>
+    <h2>Bloom Annual (live meeting)</h2>
+    <div class="desc">
+      ~12-hour off-site, 10 sections. Year-in-Rocks rolls every quarter into one retrospective.
+      3-Year + 1-Year refresh sections link to The Plan for editing.
+    </div>
+  </div>
+  <div class="viewport">
+    <div class="hamburger"><button class="ham-btn">≡</button><span class="ham-label">Blooming OS</span></div>
+    <div class="vp-pad" style="padding-top:64px;">
+      <div class="section-label">Essential 3 — Meetings</div>
+      <h1 style="font-size:32px;">Bloom Annual</h1>
+      <div class="small" style="margin-bottom:14px;">The yearly off-site. Reviewing 2026, planning the year ahead.</div>
+
+      <div class="step-pills">
+        <button class="past">Annual Check-in</button>
+        <button class="past">Vision Review</button>
+        <button class="past">KPI Annual</button>
+        <button class="active">Year in Rocks</button>
+        <button>Long-Term O&amp;O</button>
+        <button>3-Year Future</button>
+        <button>1-Year Plan</button>
+        <button>Q1 Rocks</button>
+        <button>Cascade</button>
+        <button>Wrap-up</button>
+      </div>
+
+      <div style="margin-top:18px;">
+        <h2 style="font-size:22px;">Year in Rocks · 2026</h2>
+        <div class="card" style="display:inline-flex; gap:12px; padding:10px 14px; margin:10px 0; align-items:baseline;">
+          <span style="font-size:30px; font-weight:700; color: var(--success);">82%</span>
+          <span class="tiny">22 of 27 Rocks done across the year</span>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="row" style="justify-content:space-between;"><b>2026-Q1</b><span class="tiny">5/7 done</span></div>
+            <ul class="bare" style="margin-top:6px;">
+              <li class="row tiny" style="padding:3px 0;"><span class="dot blue" style="width:7px; height:7px;"></span> Sign first enterprise pilot · Dru</li>
+              <li class="row tiny" style="padding:3px 0;"><span class="dot orange" style="width:7px; height:7px;"></span> Localize mobile app · Jase</li>
+              <li class="row tiny" style="padding:3px 0;"><span class="dot blue" style="width:7px; height:7px;"></span> Launch first Bloom Weekly · Dru</li>
+            </ul>
+          </div>
+          <div class="card">
+            <div class="row" style="justify-content:space-between;"><b>2026-Q2</b><span class="tiny">6/6 done</span></div>
+            <ul class="bare" style="margin-top:6px;">
+              <li class="row tiny" style="padding:3px 0;"><span class="dot blue" style="width:7px; height:7px;"></span> Close $380k deal · Dru</li>
+              <li class="row tiny" style="padding:3px 0;"><span class="dot blue" style="width:7px; height:7px;"></span> Hire Head of Sales · Dru</li>
+              <li class="row tiny" style="padding:3px 0;"><span class="dot blue" style="width:7px; height:7px;"></span> Tagger activation 200+ · Michael</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────────────────── SCORECARD ───────────────────────── -->
+<section class="screen" id="scorecard">
+  <div class="head">
+    <div class="route">/scorecard</div>
+    <h2>Scorecard (KPIs)</h2>
+    <div class="desc">
+      Daily / Weekly / Monthly / Quarterly tabs with count badges. Inline cell editing,
+      target color-coding (Xood Blue on target, Xood Orange off, gray for unentered).
+    </div>
+  </div>
+  <div class="viewport">
+    <div class="hamburger"><button class="ham-btn">≡</button><span class="ham-label">Blooming OS</span></div>
+    <div class="vp-pad" style="padding-top:64px;">
+      <div class="section-label">Essential 4 — Finance &amp; Data</div>
+      <h1 style="font-size:32px;">Scorecard</h1>
+      <div class="small" style="margin-bottom:14px;">The numbers that say the business is healthy. Tab between cadences.</div>
+
+      <div style="display:flex; gap:4px; padding:4px; border:1px solid var(--border); border-radius:8px; width:fit-content; margin-bottom:14px;">
+        <button class="btn" style="background:transparent; color:var(--muted); font-size:11px;">Daily (2)</button>
+        <button class="btn" style="background:var(--accent); color:var(--on-accent); font-size:11px;">Weekly (6)</button>
+        <button class="btn" style="background:transparent; color:var(--muted); font-size:11px;">Monthly (3)</button>
+        <button class="btn" style="background:transparent; color:var(--muted); font-size:11px;">Quarterly (2)</button>
+      </div>
+
+      <div class="card" style="padding:0; overflow:hidden;">
+        <table>
+          <thead>
+            <tr style="background: var(--card);">
+              <th style="padding:12px 14px;">Metric</th><th>Target</th>
+              <th style="text-align:center;">4/13</th><th style="text-align:center;">4/20</th><th style="text-align:center;">4/27</th>
+              <th style="text-align:center;">5/4</th><th style="text-align:center;">5/11</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td style="padding:12px 14px;"><b>Pipeline value</b><br/><span class="tiny">$</span></td><td class="small">≥ 50000</td><td style="text-align:center;">12000</td><td style="text-align:center;">28000</td><td style="text-align:center;">35000</td><td style="text-align:center; color:var(--danger);">42000</td><td style="text-align:center; color:var(--accent);">68000</td></tr>
+            <tr><td style="padding:12px 14px;"><b>Tagger activation</b></td><td class="small">≥ 200</td><td style="text-align:center;">45</td><td style="text-align:center;">82</td><td style="text-align:center;">130</td><td style="text-align:center; color:var(--accent);">208</td><td style="text-align:center; color:var(--accent);">234</td></tr>
+            <tr><td style="padding:12px 14px;"><b>Data quality</b><br/><span class="tiny">%</span></td><td class="small">≥ 95</td><td style="text-align:center; color:var(--danger);">88</td><td style="text-align:center; color:var(--danger);">91</td><td style="text-align:center; color:var(--danger);">94</td><td style="text-align:center; color:var(--accent);">96</td><td style="text-align:center; color:var(--accent);">97</td></tr>
+            <tr><td style="padding:12px 14px;"><b>Deals in conversation</b></td><td class="small">≥ 5</td><td style="text-align:center; color:var(--danger);">2</td><td style="text-align:center; color:var(--danger);">3</td><td style="text-align:center; color:var(--danger);">4</td><td style="text-align:center; color:var(--accent);">5</td><td style="text-align:center; color:var(--accent);">7</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <button class="btn btn-primary" style="margin-top:14px;">+ Add metric</button>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────────────────── PIPELINE ───────────────────────── -->
+<section class="screen" id="pipeline">
+  <div class="head">
+    <div class="route">/pipeline</div>
+    <h2>Sales Pipeline</h2>
+    <div class="desc">
+      Kanban-style board across six stages (Lead → Qualified → Proposal → Negotiation → Won / Lost).
+      Each card shows amount, expected close date, and owner. Click to expand for full edit. Won/Lost
+      stamps timestamps automatically.
+    </div>
+  </div>
+  <div class="viewport">
+    <div class="hamburger"><button class="ham-btn">≡</button><span class="ham-label">Blooming OS</span><span class="tiny" style="color:var(--muted);">· Xood</span></div>
+    <div class="vp-pad" style="padding-top:64px;">
+      <div class="section-label">Essential 5 — Customer &amp; Markets</div>
+      <h1 style="font-size:32px;">Sales Pipeline</h1>
+      <div class="small" style="margin-bottom:14px;">Every active opportunity, where it sits in the funnel, and what it&apos;s worth.</div>
+
+      <div class="grid-3" style="grid-template-columns: repeat(4, 1fr); margin-bottom:16px;">
+        <div class="card"><div class="tiny" style="text-transform:uppercase; letter-spacing:0.05em;">Pipeline value</div><div style="font-size:22px; font-weight:700; margin-top:4px; color: var(--accent);">$415,000</div></div>
+        <div class="card"><div class="tiny" style="text-transform:uppercase; letter-spacing:0.05em;">Open deals</div><div style="font-size:22px; font-weight:700; margin-top:4px;">9</div></div>
+        <div class="card"><div class="tiny" style="text-transform:uppercase; letter-spacing:0.05em;">Won (all-time)</div><div style="font-size:22px; font-weight:700; margin-top:4px; color: var(--success);">$182,000</div></div>
+        <div class="card"><div class="tiny" style="text-transform:uppercase; letter-spacing:0.05em;">Lost (all-time)</div><div style="font-size:22px; font-weight:700; margin-top:4px; color: var(--warning);">$48,000</div></div>
+      </div>
+
+      <div style="overflow-x:auto; padding-bottom:8px;">
+        <div style="display:flex; gap:12px; min-width:max-content;">
+
+          <div class="card" style="width:240px; flex-shrink:0;">
+            <div class="row" style="margin-bottom:8px;">
+              <span class="dot" style="background:var(--muted);"></span>
+              <span style="font-weight:700; font-size:13px;">Lead</span>
+              <span class="tiny" style="margin-left:auto;">2 · $25,000</span>
+            </div>
+            <div class="card" style="padding:10px; margin-bottom:6px; background:rgba(0,0,0,0.18);">
+              <div style="font-weight:700; font-size:13px;">Acme Corp pilot</div>
+              <div class="tiny">Acme Corp</div>
+              <div class="row tiny" style="margin-top:6px; justify-content:space-between;"><span style="color:var(--fg);">$15,000</span><span>2026-06-30</span></div>
+              <div class="tiny" style="margin-top:2px;">Josh</div>
+            </div>
+            <div class="card" style="padding:10px; background:rgba(0,0,0,0.18);">
+              <div style="font-weight:700; font-size:13px;">Northwind data refresh</div>
+              <div class="tiny">Northwind</div>
+              <div class="row tiny" style="margin-top:6px; justify-content:space-between;"><span style="color:var(--fg);">$10,000</span><span>2026-07-12</span></div>
+              <div class="tiny" style="margin-top:2px;">Dru</div>
+            </div>
+            <button class="btn btn-outline" style="width:100%; font-size:11px; padding:5px; margin-top:8px;">+ Add deal</button>
+          </div>
+
+          <div class="card" style="width:240px; flex-shrink:0;">
+            <div class="row" style="margin-bottom:8px;">
+              <span class="dot blue"></span>
+              <span style="font-weight:700; font-size:13px;">Qualified</span>
+              <span class="tiny" style="margin-left:auto;">3 · $135,000</span>
+            </div>
+            <div class="card" style="padding:10px; margin-bottom:6px; background:rgba(0,0,0,0.18); border: 2px solid var(--accent);">
+              <div style="font-weight:700; font-size:13px;">Globex retail rollout</div>
+              <div class="tiny">Globex</div>
+              <div class="row tiny" style="margin-top:6px; justify-content:space-between;"><span style="color:var(--fg);">$60,000</span><span>2026-06-15</span></div>
+              <div class="tiny" style="margin-top:2px;">Dru</div>
+            </div>
+            <div class="card" style="padding:10px; margin-bottom:6px; background:rgba(0,0,0,0.18);">
+              <div style="font-weight:700; font-size:13px;">Initech labeling</div>
+              <div class="tiny">Initech</div>
+              <div class="row tiny" style="margin-top:6px; justify-content:space-between;"><span style="color:var(--fg);">$45,000</span><span style="color:var(--danger);">2026-05-12</span></div>
+              <div class="tiny" style="margin-top:2px;">Josh</div>
+            </div>
+            <button class="btn btn-outline" style="width:100%; font-size:11px; padding:5px; margin-top:8px;">+ Add deal</button>
+          </div>
+
+          <div class="card" style="width:240px; flex-shrink:0;">
+            <div class="row" style="margin-bottom:8px;">
+              <span class="dot deep"></span>
+              <span style="font-weight:700; font-size:13px;">Proposal</span>
+              <span class="tiny" style="margin-left:auto;">2 · $155,000</span>
+            </div>
+            <div class="card" style="padding:10px; margin-bottom:6px; background:rgba(0,0,0,0.18);">
+              <div style="font-weight:700; font-size:13px;">Stark Industries Q3</div>
+              <div class="tiny">Stark</div>
+              <div class="row tiny" style="margin-top:6px; justify-content:space-between;"><span style="color:var(--fg);">$95,000</span><span>2026-07-01</span></div>
+              <div class="tiny" style="margin-top:2px;">Dru</div>
+            </div>
+            <button class="btn btn-outline" style="width:100%; font-size:11px; padding:5px; margin-top:8px;">+ Add deal</button>
+          </div>
+
+          <div class="card" style="width:240px; flex-shrink:0;">
+            <div class="row" style="margin-bottom:8px;">
+              <span class="dot orange"></span>
+              <span style="font-weight:700; font-size:13px;">Negotiation</span>
+              <span class="tiny" style="margin-left:auto;">2 · $100,000</span>
+            </div>
+            <div class="card" style="padding:10px; margin-bottom:6px; background:rgba(0,0,0,0.18);">
+              <div style="font-weight:700; font-size:13px;">Wayne Enterprises</div>
+              <div class="tiny">Wayne</div>
+              <div class="row tiny" style="margin-top:6px; justify-content:space-between;"><span style="color:var(--fg);">$70,000</span><span>2026-05-20</span></div>
+              <div class="tiny" style="margin-top:2px;">Dru</div>
+            </div>
+            <button class="btn btn-outline" style="width:100%; font-size:11px; padding:5px; margin-top:8px;">+ Add deal</button>
+          </div>
+
+          <div class="card" style="width:240px; flex-shrink:0;">
+            <div class="row" style="margin-bottom:8px;">
+              <span class="dot success"></span>
+              <span style="font-weight:700; font-size:13px;">Won</span>
+              <span class="tiny" style="margin-left:auto;">3 · $182,000</span>
+            </div>
+            <div class="card" style="padding:10px; background:rgba(0,0,0,0.18);">
+              <div style="font-weight:700; font-size:13px;">Pied Piper renewal</div>
+              <div class="tiny">Pied Piper</div>
+              <div class="row tiny" style="margin-top:6px; justify-content:space-between;"><span style="color:var(--fg);">$82,000</span><span>2026-04-22</span></div>
+              <div class="tiny" style="margin-top:2px;">Dru</div>
+            </div>
+            <button class="btn btn-outline" style="width:100%; font-size:11px; padding:5px; margin-top:8px;">+ Add deal</button>
+          </div>
+
+          <div class="card" style="width:240px; flex-shrink:0;">
+            <div class="row" style="margin-bottom:8px;">
+              <span class="dot" style="background:var(--danger);"></span>
+              <span style="font-weight:700; font-size:13px;">Lost</span>
+              <span class="tiny" style="margin-left:auto;">1 · $48,000</span>
+            </div>
+            <div class="card" style="padding:10px; background:rgba(0,0,0,0.18);">
+              <div style="font-weight:700; font-size:13px;">Hooli expansion</div>
+              <div class="tiny">Hooli</div>
+              <div class="row tiny" style="margin-top:6px; justify-content:space-between;"><span style="color:var(--fg);">$48,000</span><span>2026-03-10</span></div>
+              <div class="tiny" style="margin-top:2px;">Josh</div>
+              <div class="tiny" style="margin-top:4px; color:var(--warning);">↳ Lost to incumbent</div>
+            </div>
+            <button class="btn btn-outline" style="width:100%; font-size:11px; padding:5px; margin-top:8px;">+ Add deal</button>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────────────────── O&O ───────────────────────── -->
+<section class="screen" id="oo">
+  <div class="head">
+    <div class="route">/oo</div>
+    <h2>O&amp;O (Obstacles &amp; Opportunities)</h2>
+    <div class="desc">
+      Bloom canon DDD workflow (Discover, Discuss, Decide → Solved/Dropped) with phase pill
+      per item. Priority bumping, owner picker, short-term vs long-term tabs.
+    </div>
+  </div>
+  <div class="viewport">
+    <div class="hamburger"><button class="ham-btn">≡</button><span class="ham-label">Blooming OS</span></div>
+    <div class="vp-pad" style="padding-top:64px;">
+      <div class="section-label">Essential 6 — O&amp;O</div>
+      <h1 style="font-size:32px;">Obstacles &amp; Opportunities</h1>
+      <div class="small" style="margin-bottom:14px;">Discover, Discuss, Decide.</div>
+
+      <div class="row" style="margin-bottom:14px; gap:8px;">
+        <button class="btn btn-primary">Short-term (5)</button>
+        <button class="btn btn-outline">Long-term (2)</button>
+      </div>
+
+      <div class="card" style="margin-bottom:12px;">
+        <div class="row">
+          <input class="inp" placeholder="Add to O&amp;O…" />
+          <select class="inp" style="max-width:160px;"><option>Dru Nguyen</option></select>
+          <button class="btn btn-primary">Add</button>
+        </div>
+      </div>
+
+      <div class="section-label">Open (5) — sorted by priority</div>
+      <ul class="bare" style="margin-top:8px;">
+        <li class="card row" style="padding:12px; margin-bottom:6px;">
+          <div class="col" style="gap:0;"><span class="tiny">▲</span><span class="tiny" style="text-align:center;">3</span><span class="tiny">▼</span></div>
+          <span style="flex:1;">Tagger activation rate way under target — root cause?</span>
+          <select class="inp" style="max-width:120px; font-size:11px;"><option>Discover</option></select>
+          <span class="pill orange">Discover</span>
+        </li>
+        <li class="card row" style="padding:12px; margin-bottom:6px;">
+          <div class="col" style="gap:0;"><span class="tiny">▲</span><span class="tiny" style="text-align:center;">2</span><span class="tiny">▼</span></div>
+          <span style="flex:1;">Brand separation legal pending</span>
+          <select class="inp" style="max-width:120px; font-size:11px;"><option>Discuss</option></select>
+          <span class="pill blue">Discuss</span>
+        </li>
+        <li class="card row" style="padding:12px;">
+          <div class="col" style="gap:0;"><span class="tiny">▲</span><span class="tiny" style="text-align:center;">1</span><span class="tiny">▼</span></div>
+          <span style="flex:1;">Hire Head of Sales — 3 candidates in pipeline</span>
+          <select class="inp" style="max-width:120px; font-size:11px;"><option>Decide</option></select>
+          <span class="pill" style="background:var(--warning); color:var(--on-accent);">Decide</span>
+        </li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────────────────── PROCESSES ───────────────────────── -->
+<section class="screen" id="processes">
+  <div class="head">
+    <div class="route">/processes</div>
+    <h2>Process Library</h2>
+    <div class="desc">
+      Master-detail layout. Left rail lists every documented SOP; right pane shows the
+      selected one with inline-editable steps. Numbered Xood Deep Blue badges, ▲/▼ reorder,
+      debounced autosave per field.
+    </div>
+  </div>
+  <div class="viewport">
+    <div class="hamburger"><button class="ham-btn">≡</button><span class="ham-label">Blooming OS</span><span class="tiny" style="color:var(--muted);">· Xood</span></div>
+    <div class="vp-pad" style="padding-top:64px;">
+      <div class="section-label">Essential 7 — Process</div>
+      <h1 style="font-size:32px;">Process Library</h1>
+      <div class="small" style="margin-bottom:14px;">The core processes the team runs on. Documented, owned, ready for new hires.</div>
+
+      <div style="display:grid; grid-template-columns: 240px 1fr; gap:16px; align-items:flex-start;">
+        <aside class="card" style="padding:12px;">
+          <div class="row" style="justify-content:space-between; margin-bottom:8px;">
+            <span class="section-label">Processes (4)</span>
+            <button class="btn btn-primary" style="font-size:11px; padding:3px 8px;">+ New</button>
+          </div>
+          <ul class="bare">
+            <li><button style="width:100%; text-align:left; padding:8px 10px; border-radius:6px; background:var(--accent-secondary); color:var(--on-accent); border:none;">
+              <div style="font-weight:700; font-size:13px;">Sales onboarding</div>
+              <div class="tiny" style="color:rgba(255,255,255,0.75);">5 steps · Josh</div>
+            </button></li>
+            <li style="margin-top:4px;"><button style="width:100%; text-align:left; padding:8px 10px; border-radius:6px; background:transparent; color:var(--fg); border:none;">
+              <div style="font-weight:700; font-size:13px;">Data labeling QA</div>
+              <div class="tiny">7 steps · Michael</div>
+            </button></li>
+            <li style="margin-top:4px;"><button style="width:100%; text-align:left; padding:8px 10px; border-radius:6px; background:transparent; color:var(--fg); border:none;">
+              <div style="font-weight:700; font-size:13px;">Hiring loop</div>
+              <div class="tiny">6 steps · Dru</div>
+            </button></li>
+            <li style="margin-top:4px;"><button style="width:100%; text-align:left; padding:8px 10px; border-radius:6px; background:transparent; color:var(--fg); border:none;">
+              <div style="font-weight:700; font-size:13px;">Monthly close</div>
+              <div class="tiny">4 steps · Joy</div>
+            </button></li>
+          </ul>
+        </aside>
+
+        <section class="col">
+          <header class="card" style="padding:18px;">
+            <input class="inp" value="Sales onboarding" style="border:none; border-bottom:1px solid transparent; padding:4px 0; font-size:22px; font-weight:700; background:transparent;" />
+            <textarea class="inp" rows="2" style="border:none; padding:4px 0; background:transparent; color:var(--muted); margin-top:6px; font-size:13px;">First seven days for any new account executive joining the team.</textarea>
+            <div class="row" style="margin-top:8px; padding-top:8px; border-top:1px solid var(--border); justify-content:space-between;">
+              <div class="row tiny" style="color:var(--muted);">
+                <span>Owner</span>
+                <select class="inp" style="max-width:140px; font-size:11px;"><option>Josh</option></select>
+                <span style="margin-left:8px;">· Updated 2026-05-10</span>
+              </div>
+              <button class="btn btn-outline" style="font-size:11px; padding:4px 10px; color:var(--danger);">Archive</button>
+            </div>
+          </header>
+
+          <section class="card" style="padding:14px;">
+            <div class="row">
+              <div style="width:32px; height:32px; border-radius:6px; display:inline-flex; align-items:center; justify-content:center; background:var(--accent-secondary); color:var(--on-accent); font-weight:700; flex-shrink:0;">1</div>
+              <input class="inp" value="Day 1 — Tooling and access" style="border:none; padding:4px 0; font-weight:700; background:transparent; font-size:15px;" />
+              <div class="row" style="gap:4px;"><button class="btn btn-outline" style="padding:2px 6px; font-size:10px;">▲</button><button class="btn btn-outline" style="padding:2px 6px; font-size:10px;">▼</button><button class="btn btn-outline" style="padding:2px 6px; font-size:10px;">✕</button></div>
+            </div>
+            <textarea class="inp" rows="2" style="margin-top:6px; margin-left:44px; width:calc(100% - 44px);">Set up Supabase, HubSpot, and Slack access. Walk through the Growth Plan and Bloom Weekly cadence.</textarea>
+          </section>
+
+          <section class="card" style="padding:14px;">
+            <div class="row">
+              <div style="width:32px; height:32px; border-radius:6px; display:inline-flex; align-items:center; justify-content:center; background:var(--accent-secondary); color:var(--on-accent); font-weight:700; flex-shrink:0;">2</div>
+              <input class="inp" value="Day 2 — Shadow 3 discovery calls" style="border:none; padding:4px 0; font-weight:700; background:transparent; font-size:15px;" />
+              <div class="row" style="gap:4px;"><button class="btn btn-outline" style="padding:2px 6px; font-size:10px;">▲</button><button class="btn btn-outline" style="padding:2px 6px; font-size:10px;">▼</button><button class="btn btn-outline" style="padding:2px 6px; font-size:10px;">✕</button></div>
+            </div>
+            <textarea class="inp" rows="2" style="margin-top:6px; margin-left:44px; width:calc(100% - 44px);">Sit in on three live qualification calls. After each, debrief for 10 minutes with the AE.</textarea>
+          </section>
+
+          <section class="card" style="padding:14px;">
+            <div class="row">
+              <div style="width:32px; height:32px; border-radius:6px; display:inline-flex; align-items:center; justify-content:center; background:var(--accent-secondary); color:var(--on-accent); font-weight:700; flex-shrink:0;">3</div>
+              <input class="inp" value="Day 3 — Read the playbook end-to-end" style="border:none; padding:4px 0; font-weight:700; background:transparent; font-size:15px;" />
+              <div class="row" style="gap:4px;"><button class="btn btn-outline" style="padding:2px 6px; font-size:10px;">▲</button><button class="btn btn-outline" style="padding:2px 6px; font-size:10px;">▼</button><button class="btn btn-outline" style="padding:2px 6px; font-size:10px;">✕</button></div>
+            </div>
+            <textarea class="inp" rows="2" style="margin-top:6px; margin-left:44px; width:calc(100% - 44px);">Full read of the qualification framework. Annotate questions and bring them to the day-4 debrief.</textarea>
+          </section>
+
+          <button class="btn btn-outline" style="width:100%; font-size:13px; border-color:var(--accent); color:var(--accent);">+ Add step</button>
+        </section>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────────────────── TODOS ───────────────────────── -->
+<section class="screen" id="todos">
+  <div class="head">
+    <div class="route">/todos</div>
+    <h2>To-Dos</h2>
+    <div class="desc">
+      7-day commitments. Inline quick-add with default due-date +7. Open / Done sections,
+      overdue color, owner picker per row.
+    </div>
+  </div>
+  <div class="viewport">
+    <div class="hamburger"><button class="ham-btn">≡</button><span class="ham-label">Blooming OS</span></div>
+    <div class="vp-pad" style="padding-top:64px;">
+      <div class="section-label">Essential 6 — O&amp;O</div>
+      <h1 style="font-size:32px;">To-Dos</h1>
+      <div class="small" style="margin-bottom:14px;">Seven-day commitments captured during the weekly meeting.</div>
+
+      <div class="card" style="margin-bottom:14px;">
+        <div class="row">
+          <input class="inp" placeholder="New to-do…" />
+          <select class="inp" style="max-width:160px;"><option>Dru Nguyen</option></select>
+          <input class="inp" type="date" value="2026-05-20" style="max-width:160px;" />
+          <button class="btn btn-primary">Add</button>
+        </div>
+      </div>
+
+      <div class="section-label">Open (4)</div>
+      <ul class="bare" style="margin:8px 0 16px;">
+        <li class="card row" style="padding:12px; margin-bottom:6px;"><input type="checkbox" /><span style="flex:1;">Share Growth Plan with team</span><select class="inp" style="max-width:140px; font-size:11px;"><option>Dru</option></select><span class="tiny">2026-05-20</span></li>
+        <li class="card row" style="padding:12px; margin-bottom:6px;"><input type="checkbox" /><span style="flex:1;">Prep Q2 review deck</span><select class="inp" style="max-width:140px; font-size:11px;"><option>Joy</option></select><span class="tiny">2026-05-18</span></li>
+        <li class="card row" style="padding:12px;"><input type="checkbox" /><span style="flex:1;">Schedule next 1:1 cycle</span><select class="inp" style="max-width:140px; font-size:11px;"><option>Dru</option></select><span class="tiny" style="color:var(--danger);">2026-05-12</span></li>
+      </ul>
+
+      <div class="section-label">Done (2)</div>
+      <ul class="bare" style="margin-top:8px;">
+        <li class="card row" style="padding:12px;"><input type="checkbox" checked /><span style="flex:1; text-decoration:line-through; color:var(--muted);">Set up Scorecard in app</span><span class="tiny">Dru</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────────────────── HEADLINES ───────────────────────── -->
+<section class="screen" id="headlines">
+  <div class="head">
+    <div class="route">/headlines</div>
+    <h2>Headlines</h2>
+    <div class="desc">
+      Customer and Employee good-news. Read-aloud during the Bloom Weekly Headlines section,
+      then auto-shelved.
+    </div>
+  </div>
+  <div class="viewport">
+    <div class="hamburger"><button class="ham-btn">≡</button><span class="ham-label">Blooming OS</span></div>
+    <div class="vp-pad" style="padding-top:64px;">
+      <div class="section-label">Essential 3 — Meetings</div>
+      <h1 style="font-size:32px;">Headlines</h1>
+      <div class="small" style="margin-bottom:14px;">Customer and employee good-news shared in the weekly meeting.</div>
+
+      <div class="card" style="margin-bottom:14px;">
+        <div class="row">
+          <select class="inp" style="max-width:160px;"><option>Customer</option><option>Employee</option></select>
+          <input class="inp" placeholder="Share a headline…" />
+          <button class="btn btn-primary">Add</button>
+        </div>
+      </div>
+
+      <ul class="bare">
+        <li class="card row" style="padding:12px; margin-bottom:6px;">
+          <span class="pill" style="background: rgba(16,90,255,0.15); color: var(--accent);">customer</span>
+          <span style="flex:1;">Pilot enterprise client signed extension through Q4</span>
+        </li>
+        <li class="card row" style="padding:12px; margin-bottom:6px;">
+          <span class="pill deep">employee</span>
+          <span style="flex:1;">Jase shipped iOS localization 2 days early</span>
+        </li>
+        <li class="card row" style="padding:12px;">
+          <span class="pill" style="background: rgba(16,90,255,0.15); color: var(--accent);">customer</span>
+          <span style="flex:1;">First public reference customer agreed to a case study</span>
+        </li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────────────────── SETTINGS ───────────────────────── -->
+<section class="screen" id="settings">
+  <div class="head">
+    <div class="route">/settings</div>
+    <h2>Settings</h2>
+    <div class="desc">
+      Org rename (admin), member list with role dropdown, invite flow (create → copy link → share manually).
+      Acceptance route validates token + email match via a security-definer RPC.
+    </div>
+  </div>
+  <div class="viewport">
+    <div class="hamburger"><button class="ham-btn">≡</button><span class="ham-label">Blooming OS</span></div>
+    <div class="vp-pad" style="padding-top:64px;">
+      <div class="section-label">Workspace</div>
+      <h1 style="font-size:32px;">Settings</h1>
+      <div class="small" style="margin-bottom:14px;">Org name, members, invites.</div>
+
+      <div class="col">
+        <div class="card">
+          <h3>Organization</h3>
+          <div class="section-label">Org name</div>
+          <input class="inp" value="Xood" style="margin-top:4px;" />
+          <div class="tiny" style="margin-top:6px;">Created 2026-04-26 · 5 active members</div>
+        </div>
+
+        <div class="card">
+          <h3>Members</h3>
+          <ul class="bare">
+            <li class="row" style="padding:10px 0; border-top:1px solid var(--border);"><div style="flex:1;"><div style="font-weight:700;">Dru Nguyen <span class="tiny" style="margin-left:6px;">You</span></div><div class="tiny">dru@xood.com</div></div><select class="inp" style="max-width:130px; font-size:11px;"><option>Admin</option></select></li>
+            <li class="row" style="padding:10px 0; border-top:1px solid var(--border);"><div style="flex:1;"><div style="font-weight:700;">Ai Quoc Michael</div><div class="tiny">michael@xood.com</div></div><select class="inp" style="max-width:130px; font-size:11px;"><option>Admin</option></select><button class="btn btn-outline" style="font-size:11px; color:var(--danger); padding:4px 10px;">Remove</button></li>
+            <li class="row" style="padding:10px 0; border-top:1px solid var(--border);"><div style="flex:1;"><div style="font-weight:700;">Jase</div><div class="tiny">jase@xood.com</div></div><select class="inp" style="max-width:130px; font-size:11px;"><option>Member</option></select><button class="btn btn-outline" style="font-size:11px; color:var(--danger); padding:4px 10px;">Remove</button></li>
+            <li class="row" style="padding:10px 0; border-top:1px solid var(--border);"><div style="flex:1;"><div style="font-weight:700;">Joy</div><div class="tiny">joy@xood.com</div></div><select class="inp" style="max-width:130px; font-size:11px;"><option>Member</option></select><button class="btn btn-outline" style="font-size:11px; color:var(--danger); padding:4px 10px;">Remove</button></li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3>Invites</h3>
+          <div class="row" style="padding-bottom:10px; border-bottom: 1px solid var(--border); margin-bottom:10px;">
+            <input class="inp" type="email" placeholder="teammate@example.com" />
+            <select class="inp" style="max-width:130px;"><option>Member</option><option>Admin</option></select>
+            <button class="btn btn-primary">Create invite</button>
+          </div>
+          <ul class="bare">
+            <li class="card" style="padding:10px; margin-bottom:6px;">
+              <div class="row">
+                <div style="flex:1;"><div style="font-weight:700;">tri@xood.com</div><div class="tiny">member · Expires 2026-05-27</div></div>
+                <button class="btn btn-outline" style="font-size:11px;">Copy link</button>
+                <button class="btn btn-outline" style="font-size:11px; color:var(--danger);">Revoke</button>
+              </div>
+              <div class="tiny" style="font-family:ui-monospace, monospace; margin-top:8px;">https://blooming.xood.com/invite/8fe21c7a9b…</div>
+            </li>
+            <li class="card" style="padding:10px;">
+              <div class="row">
+                <div style="flex:1;"><div style="font-weight:700;">chi@xood.com</div><div class="tiny">member · Expires 2026-05-27</div></div>
+                <button class="btn btn-outline" style="font-size:11px;">Copy link</button>
+                <button class="btn btn-outline" style="font-size:11px; color:var(--danger);">Revoke</button>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div style="margin-top:80px; padding-top:24px; border-top:1px solid var(--border); color:var(--muted); font-size:12px;">
+  <p>This is a static preview of the Blooming OS UI. Open the dev server with <code style="background:rgba(255,255,255,0.08); padding:2px 6px; border-radius:4px;">npm run dev</code> in <code style="background:rgba(255,255,255,0.08); padding:2px 6px; border-radius:4px;">website/</code> for the live interactive version.</p>
+  <p>Blooming OS implements the Bloom Growth OS™ methodology. Bloom Growth™ is a trademark of Winter International LLC. Visual identity is Xood's.</p>
+</div>
+
+</main>
+
+</div>
+
+</body>
+</html>

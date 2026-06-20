@@ -71,7 +71,7 @@ Timer per section, real-time co-presence (Supabase Realtime), persistent meeting
 - **Tenancy:** Internal use first (single org, ~10 users). Schema still designed multi-tenant-ready so the SaaS pivot is a config flip, not a rewrite.
 - **Hosting:** Vercel
 - **Team size:** 10
-- **Product name:** "Dru's Bloom"
+- **Product name:** "Blooming OS" (first org: Xood / Company X)
 - **Auth:** Magic link + Google SSO (Supabase)
 - **Team access model:** All members of the org can view and edit all OS data (Vision, Rocks, Scorecard, Issues, To-Dos, Meetings). Admin role can manage seats and invites.
 

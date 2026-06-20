@@ -27,18 +27,20 @@ export async function updateSession(request: NextRequest) {
     }
   );
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  const path = request.nextUrl.pathname;
-  const isPublic =
-    path === "/login" || path.startsWith("/auth/") || path === "/";
-
-  if (!user && !isPublic) {
+  // Old route renamed.
+  if (request.nextUrl.pathname === "/dashboard") {
     const url = request.nextUrl.clone();
-    url.pathname = "/login";
+    url.pathname = "/home";
     return NextResponse.redirect(url);
+  }
+
+  // Demo mode: do NOT gate any route. Refresh the session cookie if one
+  // exists, but never redirect to /login. Swallow Supabase errors so a
+  // missing project doesn't break the app.
+  try {
+    await supabase.auth.getUser();
+  } catch {
+    // ignore
   }
 
   return response;

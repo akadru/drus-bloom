@@ -2,16 +2,50 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Xood brand tokens — see resources/methodology/xood-brand-guide.md */
 :root {
-  --bg: #0b0d10;
-  --fg: #e8eaed;
-  --muted: #9aa0a6;
-  --accent: #4ade80;
-  --border: #1f2329;
+  --xood-blue: #105AFF;
+  --xood-deep-blue: #1E31A8;
+  --xood-orange: #FF5900;
+  --xood-grey: #0C1B21;
+  --xood-white: #F2F2F2;
+
+  /* Semantic tokens — components use these, not the raw Xood names */
+  --bg: var(--xood-grey);
+  --fg: var(--xood-white);
+  --muted: rgba(242, 242, 242, 0.55);
+  --accent: var(--xood-blue);
+  --accent-secondary: var(--xood-deep-blue);
+  --on-accent: var(--xood-white);
+  --link: var(--xood-deep-blue);
+  --border: rgba(242, 242, 242, 0.14);
+  --card: rgba(242, 242, 242, 0.05);
+  --success: var(--xood-blue);
+  --warning: var(--xood-orange);
+  --danger: #FF3B30;
 }
 
 html, body {
   background: var(--bg);
   color: var(--fg);
-  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-family: "Google Sans Flex", "DM Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  font-weight: 300;
 }
+
+h1, h2, h3, h4, h5, h6 { font-weight: 700; }
+button, .btn { font-weight: 600; }
+
+.section-label {
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--accent-secondary);
+}
+
+/* Animation kept from prior style guide */
+@keyframes reveal {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.reveal { animation: reveal 0.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
